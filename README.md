@@ -130,7 +130,7 @@ examples/    fictional profile and CVs, also used by the tests
 
 ## How it was built
 
-I used AI coding assistants during development. I built this to spend less time on job applications and find more suitable jobs. I used AI coding assistants to write much of the code. I decided what the pipeline should do, set the rules for which jobs to accept or reject, and checked the results against real postings from my own search.
+I built this to spend less time on job applications and find more suitable jobs. I used AI coding assistants to write much of the code. I decided what the pipeline should do, set the rules for which jobs to accept or reject, and checked the results against real postings from my own search.
 
 ## License
 
