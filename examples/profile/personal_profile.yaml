@@ -1,0 +1,33 @@
+# Example personal profile. The candidate is fictional.
+# Used only for cover letters. Copy to profile/personal_profile.yaml. Git ignores the copy.
+
+identity:
+  name: Alex Rivera
+  contact:
+    email: alex.rivera@example.com
+
+personal_stories:
+  radio_hobby: >
+    Built a small weather station with a radio link as a student and learned to
+    debug a system where the hardware, the signal and the code could all be wrong.
+
+professional_stories:
+  network_monitoring: >
+    Wrote Python checks that compared network counters before and after a change.
+    The checks replaced a manual spreadsheet and caught two bad configurations.
+  test_automation: >
+    Added an API regression suite with pytest to a product that had only manual
+    tests. The team now runs it before each release.
+
+# Which stories to offer the model for each career track.
+story_rules:
+  telecom_ai:
+    personal_stories: [radio_hobby]
+    professional_stories: [network_monitoring]
+  quality_engineering:
+    professional_stories: [test_automation, network_monitoring]
+  embedded_iot:
+    personal_stories: [radio_hobby]
+    professional_stories: [network_monitoring]
+  default:
+    professional_stories: [network_monitoring, test_automation]

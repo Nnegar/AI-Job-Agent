@@ -1,0 +1,78 @@
+# Example career profile. The candidate is fictional.
+# Copy this file to profile/career_profile.yaml and edit it. Git ignores the copy.
+
+version: "1.0"
+
+candidate:
+  name: Alex Rivera
+
+career_objective:
+  optimize_for:            # relative weights used by the Stage 2 prompt
+    technical_match: 50
+    career_growth: 30
+    location_fit: 20
+
+target_markets:
+  primary: {country: Netherlands, rank: 1}
+  secondary: {countries: [Germany, Belgium, Denmark, Sweden], rank: 2}
+  conditional:             # considered only when both minimums are met
+    country: Italy
+    rank: 3
+    apply_only_if: {min_technical_fit: 80, min_career_growth: 80}
+
+target_roles:
+  tier_1:
+    quality_engineering_automation:
+      priority: 1
+      roles: [QA Engineer, Test Automation Engineer]
+      keywords: [pytest, Playwright, API testing]
+    network_engineering:
+      priority: 2
+      roles: [Network Engineer, Network Automation Engineer]
+      keywords: [5G, TCP/IP, Wireshark]
+
+# Which CV to use for each career track. Names match files in resumes/.
+resume_matching:
+  telecom_ai: {primary_cv: [Telecom_AI_CV], alternative_cv: [General_Technical_CV]}
+  applied_ai_data: {primary_cv: [Telecom_AI_CV], alternative_cv: [General_Technical_CV]}
+  cybersecurity: {primary_cv: [Cybersecurity_Engineering_CV], alternative_cv: [General_Technical_CV]}
+  quality_engineering: {primary_cv: [Quality_Engineering_CV], alternative_cv: [General_Technical_CV]}
+  embedded_iot: {primary_cv: [Embedded_IoT_CV], alternative_cv: [General_Technical_CV]}
+  unclear_technical_role: {primary_cv: [General_Technical_CV]}
+
+# Facts the rules may rely on. Anything missing is treated as unknown, not as true.
+qualification_profile:
+  resume_files:
+    - resumes/Telecom_AI_CV.md
+    - resumes/Cybersecurity_Engineering_CV.md
+    - resumes/Quality_Engineering_CV.md
+    - resumes/Embedded_IoT_CV.md
+    - resumes/General_Technical_CV.md
+  languages:
+    english: {level: C1, can_work: true, source: candidate_confirmed}
+    italian: {level: B1, can_work: true, source: candidate_confirmed}
+  target_countries: [Netherlands, Germany, Belgium, Denmark, Sweden, Italy]
+  work_authorization:
+    Italy: {authorized: true}
+    Netherlands: {authorized: false, status: planned, consider_planned: true}
+  professional_years_confirmed: 2
+  confirmed_facts: {}
+  unresolved_facts: []
+  seniority:
+    allow_stretch: false
+    accepted_assessments: [early_career, good_fit]
+    excluded_title_patterns:
+      - '\b(?:senior|staff|principal|lead|architect|director)\b'
+    excluded_responsibility_patterns:
+      - '\b(?:[5-9]|\d{2})\+? years'
+  institutions: []
+  network_contacts: []
+
+qualification_policy:
+  minimum_match_score: 70
+  minimum_technical_fit: 70
+  verification_max_age_hours: 72
+  verification_requests_per_run: 20
+  fluent_language_minimum_level: C1
+  missing_evidence: uncertain
+  application_job_limit: null

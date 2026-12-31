@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Job Agent — Daily Intelligence Report & Application Pipeline (%%DATE_STR%%)</title>
+    <style>
+%%DASHBOARD_CSS%%</style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-title-group">
+                <h1>AI Job Agent — Daily Intelligence Report & Application Pipeline</h1>
+                <p>%%CANDIDATE_NAME%% • Europe Focus</p>
+            </div>
+            <div class="header-runner-panel">
+                <div class="header-status-line">
+                    <span class="status-indicator-dot"></span>
+                    <span class="status-text-main" id="header-status-text">Up to date</span>
+                    <span class="status-sep">·</span>
+                    <span class="status-last-run" id="header-last-run">Last run: %%LAST_RUN_DISPLAY%%</span>
+                </div>
+                <button class="btn-run-pipeline" id="btn-run-pipeline" onclick="openPipelineRunModal()">
+                    <span class="run-icon">▶</span> RUN PIPELINE
+                </button>
+            </div>
+        </header>
+
+        <!-- Top Overall Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-label">Action Queue</span>
+                <span class="stat-value" id="top-action-count">%%ACTION_COUNT%%</span>
+                <span class="stat-sub" id="top-action-sub">%%HIGH_COUNT%% High Priority • %%MED_COUNT%% Medium</span>
+            </div>
+            <div class="stat-card card-green">
+                <span class="stat-label">Active Applications</span>
+                <span class="stat-value" id="top-pipeline-count">%%ACTIVE_PIPE_COUNT%%</span>
+                <span class="stat-sub" id="top-pipeline-sub">%%PIPE_APPLIED%% Applied • %%PIPE_SCREENING%% Screening • %%PIPE_INTERVIEW%% Interview</span>
+            </div>
+            <div class="stat-card card-purple">
+                <span class="stat-label">Job Database</span>
+                <span class="stat-value" id="top-database-count">%%TOTAL_DB_COUNT%%</span>
+                <span class="stat-sub">Ingested European Tech Roles</span>
+            </div>
+            <div class="stat-card card-amber">
+                <span class="stat-label">Target Markets</span>
+                <span class="stat-value">6 Domains</span>
+                <span class="stat-sub">Network Security • Telecom AI • SRE</span>
+            </div>
+        </div>
+
+        <!-- Nav Tabs -->
+        <div class="nav-tabs">
+            <button class="nav-tab-btn active" id="tab-btn-applications" onclick="switchNavTab('applications')">
+                📋 Applications (Action Queue)
+                <span class="tab-count-badge" id="badge-applications-count">%%ACTION_COUNT%%</span>
+            </button>
+            <button class="nav-tab-btn" id="tab-btn-needs_review" onclick="switchNavTab('needs_review')">
+                ⚠️ Needs Review
+                <span class="tab-count-badge" id="badge-needs-review-count">%%COUNT_NEEDS_REVIEW_JOBS%%</span>
+            </button>
+            <button class="nav-tab-btn" id="tab-btn-pipeline" onclick="switchNavTab('pipeline')">
+                🚀 Application Pipeline (Tracker)
+                <span class="tab-count-badge" id="badge-pipeline-count">%%COUNT_PIPELINE_JOBS%%</span>
+            </button>
+            <button class="nav-tab-btn" id="tab-btn-database" onclick="switchNavTab('database')">
+                🗄️ Job Database Archive
+                <span class="tab-count-badge" id="badge-database-count">%%TOTAL_DB_COUNT%%</span>
+            </button>
+            <button class="nav-tab-btn" id="tab-btn-market" onclick="switchNavTab('market')">
+                📈 Market Intelligence
+                <span class="tab-count-badge">%%COUNT_SKILL_DEMAND%%</span>
+            </button>
+            <button class="nav-tab-btn" id="tab-btn-companies" onclick="switchNavTab('companies')">
+                🏢 Monitored Companies (Layer 2)
+                <span class="tab-count-badge" id="badge-companies-count">%%ACTIVE_COMPANIES_COUNT%%</span>
+            </button>
+        </div>
+
+        <!-- ======================================================== -->
+        <!-- TAB 1: APPLICATIONS (ACTION QUEUE)                      -->
+        <!-- ======================================================== -->
+        <div id="tab-applications" class="tab-content">
+            <div class="section-intro-bar">
+                <div>
+                    <div class="section-intro-title">Action Queue: Prepared Applications Ready to Submit</div>
+                    <div class="section-intro-sub">
+                        Contains only top vetted jobs requiring your action. Clicking <strong>[✓ Mark as Applied]</strong> moves the job directly into your active Application Pipeline.
+                    </div>
+                </div>
+                <div class="action-counter-pill" id="action-queue-summary-pill">
+                    %%ACTION_COUNT%% Prepared • %%HIGH_COUNT%% High Priority • %%MED_COUNT%% Medium
+                </div>
+            </div>
+
+            <div class="filter-controls-bar">
+                <div class="filter-btn-group">
+                    <button class="filter-btn active" id="btn-filter-all" onclick="filterActionJobs('all', this)">All Ready (<span id="cnt-filter-all">%%ACTION_COUNT%%</span>)</button>
+                    <button class="filter-btn" id="btn-filter-nl" onclick="filterActionJobs('netherlands', this)">🇳🇱 Netherlands</button>
+                    <button class="filter-btn" id="btn-filter-high" onclick="filterActionJobs('high', this)">High Priority (<span id="cnt-filter-high">%%HIGH_COUNT%%</span>)</button>
+                    <button class="filter-btn" id="btn-filter-med" onclick="filterActionJobs('medium', this)">Medium Priority (<span id="cnt-filter-med">%%MED_COUNT%%</span>)</button>
+                    <button class="filter-btn" onclick="filterActionJobs('telecom ai', this)">Telecom AI</button>
+                    <button class="filter-btn" onclick="filterActionJobs('network security', this)">Network Security</button>
+                </div>
+                <div class="search-input-wrap">
+                    <input type="text" class="search-box-input" id="action-search-input" placeholder="Search company, title, or city..." oninput="handleActionSearch()">
+                </div>
+            </div>
+
+            <div class="jobs-list" id="action-jobs-container">
+                %%ACTION_CARDS%%
+            </div>
+        </div>
+
+        <!-- ======================================================== -->
+        <!-- TAB: NEEDS REVIEW (MANUAL VERIFICATION QUEUE)            -->
+        <!-- ======================================================== -->
+        <div id="tab-needs_review" class="tab-content" style="display: none;">
+            <div class="section-intro-bar">
+                <div>
+                    <div class="section-intro-title">Needs Review: Vacancies Awaiting Manual Verification</div>
+                    <div class="section-intro-sub">
+                        These positions passed initial screening but were flagged during Stage 2 candidate matching for specific uncertainties. Click <strong>[✓ Approve & Send to Action Plan]</strong> to qualify, or <strong>[✕ Reject]</strong> to archive.
+                    </div>
+                    <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+                        <div style="background:rgba(220, 38, 38, 0.1); border:1px solid rgba(220, 38, 38, 0.3); border-radius:8px; padding:6px 14px; font-size:12px; color:#ef4444; font-weight:600; display:inline-flex; align-items:center; gap:6px;">
+                            <span>🔴 Source Verification:</span> <span id="hdr-cnt-source" style="font-weight:700;">%%COUNT_SOURCE_VERIF_JOBS%%</span>
+                        </div>
+                        <div style="background:rgba(245, 158, 11, 0.1); border:1px solid rgba(245, 158, 11, 0.3); border-radius:8px; padding:6px 14px; font-size:12px; color:#f59e0b; font-weight:600; display:inline-flex; align-items:center; gap:6px;">
+                            <span>🟡 Manual Candidate Check:</span> <span id="hdr-cnt-manual" style="font-weight:700;">%%COUNT_MANUAL_CHECK_JOBS%%</span>
+                        </div>
+                        <div style="background:rgba(139, 92, 246, 0.1); border:1px solid rgba(139, 92, 246, 0.3); border-radius:8px; padding:6px 14px; font-size:12px; color:#a78bfa; font-weight:600; display:inline-flex; align-items:center; gap:6px;">
+                            <span>🟣 Language Review:</span> <span id="hdr-cnt-lang" style="font-weight:700;">%%COUNT_LANG_REVIEW_JOBS%%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="action-counter-pill" id="review-count-pill" style="border-color:#f59e0b; color:#f59e0b;">
+                    %%COUNT_NEEDS_REVIEW_JOBS%% Awaiting Review
+                </div>
+            </div>
+
+            <div class="filter-controls-bar">
+                <div class="filter-btn-group">
+                    <button class="filter-btn active" id="btn-review-all" onclick="filterReviewQueue('all', this)">All Awaiting (<span id="cnt-review-all">%%COUNT_NEEDS_REVIEW_JOBS%%</span>)</button>
+                    <button class="filter-btn" id="btn-review-source" onclick="filterReviewQueue('needs_source_verification', this)">Source Verification (<span id="cnt-review-source">%%COUNT_SOURCE_VERIF_JOBS%%</span>)</button>
+                    <button class="filter-btn" id="btn-review-manual" onclick="filterReviewQueue('manual_candidate_check', this)">Manual Candidate Check (<span id="cnt-review-manual">%%COUNT_MANUAL_CHECK_JOBS%%</span>)</button>
+                    <button class="filter-btn" id="btn-review-lang" onclick="filterReviewQueue('language_review', this)">Language Review (<span id="cnt-review-lang">%%COUNT_LANG_REVIEW_JOBS%%</span>)</button>
+                </div>
+                <div class="search-input-wrap">
+                    <input type="text" class="search-box-input" id="review-search-input" placeholder="Search review company, title, or city..." oninput="handleReviewSearch()">
+                </div>
+            </div>
+
+            <div class="jobs-list" id="needs-review-jobs-container">
+                %%REVIEW_CARDS%%
+            </div>
+        </div>
+
+        <!-- ======================================================== -->
+        <!-- TAB 2: APPLICATION PIPELINE (TRACKER - ONLY APPLIED)     -->
+        <!-- ======================================================== -->
+        <div id="tab-pipeline" class="tab-content" style="display: none;">
+            <div class="section-intro-bar">
+                <div>
+                    <div class="section-intro-title">Application Pipeline Tracker</div>
+                    <div class="section-intro-sub">
+                        Real-time tracking of jobs you have submitted. Advance applications from Applied to Screening, Interview, and Offer stages.
+                    </div>
+                </div>
+                <div>
+                    <button class="btn btn-primary" onclick="openManualAppModal()" style="display:inline-flex; align-items:center; gap:6px; font-weight:600; padding:8px 16px; border-radius:8px; cursor:pointer;">
+                        <span>➕</span> Add Application
+                    </button>
+                </div>
+            </div>
+
+            <!-- Top Stage Counters (Click to Filter Table!) -->
+            <div class="pipeline-stage-boxes">
+                <div class="stage-box active" id="sbox-all-active" onclick="filterPipelineStage('all_active', this)">
+                    <div class="stage-box-title">ALL ACTIVE</div>
+                    <div class="stage-box-val" id="cnt-pipe-active">%%PIPE_ALL_ACTIVE%%</div>
+                </div>
+                <div class="stage-box" id="sbox-applied" onclick="filterPipelineStage('applied', this)">
+                    <div class="stage-box-title">APPLIED</div>
+                    <div class="stage-box-val" id="cnt-pipe-applied">%%PIPE_APPLIED%%</div>
+                </div>
+                <div class="stage-box" id="sbox-screening" onclick="filterPipelineStage('screening', this)">
+                    <div class="stage-box-title">SCREENING</div>
+                    <div class="stage-box-val" id="cnt-pipe-screening">%%PIPE_SCREENING%%</div>
+                </div>
+                <div class="stage-box" id="sbox-interview" onclick="filterPipelineStage('interview', this)">
+                    <div class="stage-box-title">INTERVIEW</div>
+                    <div class="stage-box-val" id="cnt-pipe-interview">%%PIPE_INTERVIEW%%</div>
+                </div>
+                <div class="stage-box" id="sbox-offered" onclick="filterPipelineStage('offered', this)">
+                    <div class="stage-box-title">OFFERS</div>
+                    <div class="stage-box-val" id="cnt-pipe-offered">%%PIPE_OFFERED%%</div>
+                </div>
+                <div class="stage-box" id="sbox-rejected" onclick="filterPipelineStage('rejected', this)">
+                    <div class="stage-box-title">REJECTED</div>
+                    <div class="stage-box-val" id="cnt-pipe-rejected">%%PIPE_REJECTED%%</div>
+                </div>
+                <div class="stage-box" id="sbox-withdrawn" onclick="filterPipelineStage('withdrawn', this)">
+                    <div class="stage-box-title">WITHDRAWN</div>
+                    <div class="stage-box-val" id="cnt-pipe-withdrawn">%%PIPE_WITHDRAWN%%</div>
+                </div>
+            </div>
+
+            <!-- Pipeline Filter Bar -->
+            <div class="filter-grid-bar">
+                <div class="filter-control-cell">
+                    <label>Search Applications</label>
+                    <input type="text" class="filter-input" id="pipe-search" placeholder="Company, title, city..." oninput="filterPipelineTable()">
+                </div>
+                <div class="filter-control-cell">
+                    <label>Stage</label>
+                    <select class="filter-select" id="pipe-filter-stage" onchange="filterPipelineTable()">
+                        <option value="all_active">All Active (Applied, Screen, Interview, Offer)</option>
+                        <option value="all">All Applications (Including Exits)</option>
+                        <option value="applied">Applied</option>
+                        <option value="screening">Screening</option>
+                        <option value="interview">Interview</option>
+                        <option value="offered">Offered 🎉</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="withdrawn">Withdrawn</option>
+                    </select>
+                </div>
+                <div class="filter-control-cell">
+                    <label>Company</label>
+                    <select class="filter-select" id="pipe-filter-company" onchange="filterPipelineTable()">
+                        <option value="all">All Companies</option>
+                        %%OPTIONS_PIPE_COMPANIES%%
+                    </select>
+                </div>
+                <div class="filter-control-cell">
+                    <label>Career Track</label>
+                    <select class="filter-select" id="pipe-filter-track" onchange="filterPipelineTable()">
+                        <option value="all">All Tracks</option>
+                        %%OPTIONS_PIPE_TRACKS%%
+                    </select>
+                </div>
+                <div class="filter-control-cell">
+                    <label>Priority</label>
+                    <select class="filter-select" id="pipe-filter-priority" onchange="filterPipelineTable()">
+                        <option value="all">All Priorities</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+                <div class="filter-control-cell" style="max-width: 120px;">
+                    <label>Per Page</label>
+                    <select class="filter-select" id="pipe-page-size" onchange="changePipePageSize(this.value)">
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Pipeline Paginated Table -->
+            <div class="table-responsive-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">ID</th>
+                            <th>Company</th>
+                            <th>Job Title</th>
+                            <th>Location</th>
+                            <th>Track</th>
+                            <th>Match</th>
+                            <th>Priority</th>
+                            <th>Stage</th>
+                            <th>Applied</th>
+                            <th>Next Action</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pipe-table-body">
+                        <!-- Populated dynamically by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pipeline Pagination Bar -->
+            <div class="pagination-bar">
+                <div class="pagination-info" id="pipe-pagination-info">Showing 1–25 applications</div>
+                <div class="pagination-btns" id="pipe-pagination-controls">
+                    <!-- Populated dynamically by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ======================================================== -->
+        <!-- TAB 3: COMPLETE JOB DATABASE ARCHIVE                     -->
+        <!-- ======================================================== -->
+        <div id="tab-database" class="tab-content" style="display: none;">
+            <div class="section-intro-bar">
+                <div>
+                    <div class="section-intro-title">Complete Job Database Archive (%%TOTAL_DB_COUNT%% Jobs)</div>
+                    <div class="section-intro-sub">
+                        Master archive of every job collected by the AI across European sources. Cleanly paginated for high-volume historical scale.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Database Filters Grid -->
+            <div class="filter-grid-bar">
+                <div class="filter-control-cell">
+                    <label>Search Keyword</label>
+                    <input type="text" class="filter-input" id="db-search" placeholder="Company, title, skill..." oninput="filterDatabaseTable()">
+                </div>
+                <div class="filter-control-cell">
+                    <label>Status</label>
+                    <select class="filter-select" id="db-filter-status" onchange="filterDatabaseTable()">
+                        <option value="all">All Statuses</option>
+                        <option value="prepared">Prepared (Ready in Queue)</option>
+                        <option value="applied">Applied</option>
+                        <option value="screening">Screening</option>
+                        <option value="interview">Interview</option>
+                        <option value="offered">Offered</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="discovered">Discovered (Unscreened)</option>
+                    </select>
+                </div>
+                <div class="filter-control-cell">
+                    <label>Company</label>
+                    <select class="filter-select" id="db-filter-company" onchange="filterDatabaseTable()">
+                        <option value="all">All Companies</option>
+                        %%OPTIONS_COMPANIES_DB%%
+                    </select>
+                </div>
+                <div class="filter-control-cell">
+                    <label>Career Track</label>
+                    <select class="filter-select" id="db-filter-track" onchange="filterDatabaseTable()">
+                        <option value="all">All Tracks</option>
+                        %%OPTIONS_TRACKS_DB%%
+                    </select>
+                </div>
+                <div class="filter-control-cell">
+                    <label>Priority</label>
+                    <select class="filter-select" id="db-filter-priority" onchange="filterDatabaseTable()">
+                        <option value="all">All Priorities</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                        <option value="none">None</option>
+                    </select>
+                </div>
+                <div class="filter-control-cell">
+                    <label>Source</label>
+                    <select class="filter-select" id="db-filter-source" onchange="filterDatabaseTable()">
+                        <option value="all">All Sources</option>
+                        %%OPTIONS_SOURCES_DB%%
+                    </select>
+                </div>
+                <div class="filter-control-cell">
+                    <label>Country / Location</label>
+                    <select class="filter-select" id="db-filter-location" onchange="filterDatabaseTable()">
+                        <option value="all">All Locations</option>
+                        <option value="netherlands">🇳🇱 Netherlands (Primary)</option>
+                        <option value="germany">🇩🇪 Germany</option>
+                        <option value="switzerland">🇨🇭 Switzerland</option>
+                        <option value="uk">🇬🇧 United Kingdom</option>
+                        <option value="italy">🇮🇹 Italy</option>
+                        <option value="remote">🌐 Remote</option>
+                    </select>
+                </div>
+                <div class="filter-control-cell" style="max-width: 120px;">
+                    <label>Per Page</label>
+                    <select class="filter-select" id="db-page-size" onchange="changeDbPageSize(this.value)">
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Database Table -->
+            <div class="table-responsive-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">ID</th>
+                            <th>Company</th>
+                            <th>Job Title</th>
+                            <th>Location</th>
+                            <th>Track</th>
+                            <th>Score</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Freshness</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="db-table-body">
+                        <!-- Populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Database Pagination Bar -->
+            <div class="pagination-bar">
+                <div class="pagination-info" id="db-pagination-info">Showing 1–25 of %%TOTAL_DB_COUNT%% jobs</div>
+                <div class="pagination-btns" id="db-pagination-controls">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ======================================================== -->
+        <!-- TAB 4: REDESIGNED MARKET INTELLIGENCE                    -->
+        <!-- ======================================================== -->
+        <div id="tab-market" class="tab-content" style="display: none;">
+            <!-- LAYER 2: AI CAREER / APPLICATION STRATEGY ANALYST -->
+            <div id="career-strategy-container" class="career-strategy-wrapper">
+                %%CAREER_STRATEGY_HTML%%
+            </div>
+
+            <div class="layer-divider">
+                <div class="layer-divider-line"></div>
+                <div class="layer-divider-text">
+                    <span>📊 LAYER 1: DETERMINISTIC MARKET INTELLIGENCE</span>
+                    <small>Directly aggregated from SQLite facts across %%CAND_ANALYZED_COUNT%% candidate-evaluated opportunities</small>
+                </div>
+                <div class="layer-divider-line"></div>
+            </div>
+
+            <div class="market-split-grid">
+                <!-- Left: Most requested skills -->
+                <div class="market-box">
+                    <h3>🎯 Most Requested Skills</h3>
+                    <p class="market-box-sub">
+                        Share of jobs that ask for each skill, out of jobs with at least one recognized skill.
+                    </p>
+                    <div class="momentum-list">
+                        %%DEMAND_BARS%%
+                    </div>
+                </div>
+
+                <!-- Right: High ROI Skills to Add -->
+                <div class="market-box">
+                    <h3>💡 High-ROI Skills to Add to Your Profile</h3>
+                    <p class="market-box-sub">
+                        Technologies appearing most frequently across shortlisted roles with practical demonstration blueprints:
+                    </p>
+                    <div class="roi-cards-list">
+                        %%HIGH_ROI_CARDS%%
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom: Skill demand and gaps -->
+            <div class="market-box" style="margin-top: 24px;">
+                <h3>🎯 Skill Demand and Gaps</h3>
+                <p class="market-box-sub">
+                    How often each skill is requested, and how often Stage 2 flagged it as a gap in those jobs:
+                </p>
+                <div style="overflow-x: auto;">
+                    <table class="skill-pos-table">
+                        <thead>
+                            <tr>
+                                <th>Skill / Technology</th>
+                                <th style="width: 180px;">Demand</th>
+                                <th style="width: 180px;">Flagged as Gap</th>
+                                <th>Jobs</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            %%SKILL_DEMAND_ROWS%%
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ======================================================== -->
+        <!-- TAB 5: MONITORED COMPANIES (LAYER 2)                     -->
+        <!-- ======================================================== -->
+        <div id="tab-companies" class="tab-content" style="display: none;">
+            <div class="section-intro-bar">
+                <div>
+                    <div class="section-intro-title">Layer 2: Evidence-Based Company Discovery &amp; Monitoring</div>
+                    <div class="section-intro-sub">
+                        Direct employer monitoring discovered from Layer 1 vacancies. Employers qualify dynamically based on language compatibility and technical alignment.
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <button class="btn btn-primary" onclick="triggerLayer2Run()" id="btn-run-layer2" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; border: none;">
+                        ▶ Run Layer 2 Monitoring Now
+                    </button>
+                    <button class="btn btn-secondary" onclick="openManualCompanyModal()" style="background: rgba(255,255,255,0.08); color: var(--text-primary); padding: 8px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; border: 1px solid var(--border-color);">
+                        + Add Monitored Employer
+                    </button>
+                </div>
+            </div>
+
+            <!-- Company Summary Metrics -->
+            <div class="stats-grid" style="margin-bottom: 24px;">
+                <div class="stat-card">
+                    <span class="stat-label">Active Monitored</span>
+                    <span class="stat-value" id="card-comp-active" style="color: #10b981;">%%ACTIVE_COMPANIES_COUNT%% <span style="font-size: 14px; color: var(--text-muted); font-weight: 400;">/ 40 Cap</span></span>
+                    <span class="stat-sub">Verified Greenhouse, Lever, Ashby, Recruitee</span>
+                </div>
+                <div class="stat-card card-blue">
+                    <span class="stat-label">Pending Activation</span>
+                    <span class="stat-value" id="card-comp-candidates" style="color: #3b82f6;">%%CANDIDATES_COUNT%%</span>
+                    <span class="stat-sub">Waiting for active monitoring slot</span>
+                </div>
+                <div class="stat-card card-amber">
+                    <span class="stat-label">Manual Review Queue</span>
+                    <span class="stat-value" id="card-comp-review" style="color: #f59e0b;">%%MANUAL_REVIEW_COUNT%%</span>
+                    <span class="stat-sub">Category B unverified career pages</span>
+                </div>
+                <div class="stat-card card-purple">
+                    <span class="stat-label">Total Discovered</span>
+                    <span class="stat-value" id="card-comp-total">%%TOTAL_COMPANIES_COUNT%%</span>
+                    <span class="stat-sub">From Layer 1 Vacancies</span>
+                </div>
+            </div>
+
+            <!-- Active Pool Inconsistency Warning Banner -->
+            <div id="company-pool-warning" style="display: %%COMPANY_POOL_WARNING_DISPLAY%%; background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; border-radius: 8px; padding: 12px 18px; margin-bottom: 20px; align-items: center; gap: 12px;">
+                <span style="font-size: 20px;">⚠️</span>
+                <div style="flex: 1;">
+                    <strong style="color: #f87171;">Active Company Pool Capacity Exceeded</strong>
+                    <div id="company-pool-warning-text" style="font-size: 13px; color: var(--text-secondary); margin-top: 2px;">
+                        The active pool currently contains <strong id="company-pool-warning-count" style="color: #fca5a5;">%%ACTIVE_COMPANIES_COUNT%%</strong> active companies (limit: 40). Existing active companies are preserved and monitored, but new activations are blocked until active count is reduced to 40 or below. Please deactivate at least <strong id="company-pool-warning-diff" style="color: #fca5a5;">%%COMPANY_POOL_DIFF%%</strong> employer(s).
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters & Controls Bar -->
+            <div class="filter-bar" style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; align-items: center; background: rgba(15, 23, 42, 0.6); padding: 14px 18px; border-radius: 8px; border: 1px solid var(--border-color);">
+                <input type="text" id="company-search-input" placeholder="Search company, slug, or domain..." oninput="onCompanySearchChange()" style="flex: 1; min-width: 200px; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border-color); background: rgba(30, 41, 59, 0.8); color: var(--text-primary); font-size: 13px;">
+                
+                <select id="company-status-filter" onchange="onCompanyFilterChange()" style="padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border-color); background: rgba(30, 41, 59, 0.8); color: var(--text-primary); font-size: 13px;">
+                    <option value="">All Statuses</option>
+                    <option value="active_monitoring">Active Monitoring (Occupying slot)</option>
+                    <option value="monitoring_candidate">Pending Activation (Waiting for slot)</option>
+                    <option value="manual_review">Manual Review</option>
+                    <option value="paused">Paused</option>
+                    <option value="rejected">Rejected</option>
+                </select>
+
+                <select id="company-category-filter" onchange="onCompanyFilterChange()" style="padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border-color); background: rgba(30, 41, 59, 0.8); color: var(--text-primary); font-size: 13px;">
+                    <option value="">All Categories</option>
+                    <option value="A">Category A (Auto-eligible)</option>
+                    <option value="B">Category B (Manual Review)</option>
+                    <option value="C">Category C (Ineligible / Agency)</option>
+                </select>
+
+                <select id="company-country-filter" onchange="onCompanyFilterChange()" style="padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border-color); background: rgba(30, 41, 59, 0.8); color: var(--text-primary); font-size: 13px;">
+                    <option value="">All Countries</option>
+                    <option value="Netherlands">Netherlands (Priority 1)</option>
+                    <option value="Germany">Germany (Priority 2)</option>
+                </select>
+            </div>
+
+            <!-- Selection Action Bar -->
+            <div class="selection-bar" style="display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; background: rgba(30, 41, 59, 0.6); padding: 10px 16px; border-radius: 8px; border: 1px solid var(--border-color);">
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <button type="button" class="btn btn-secondary-sm" onclick="toggleSelectAllCompanies(true)" style="padding: 6px 12px; font-size: 12px; border-radius: 6px; background: rgba(51, 65, 85, 0.8); border: 1px solid var(--border-color); color: var(--text-primary); cursor: pointer;">
+                        ✓ Select All on Page
+                    </button>
+                    <button type="button" class="btn btn-secondary-sm" onclick="clearCompanySelection()" style="padding: 6px 12px; font-size: 12px; border-radius: 6px; background: rgba(51, 65, 85, 0.8); border: 1px solid var(--border-color); color: var(--text-primary); cursor: pointer;">
+                        ✕ Clear Selection
+                    </button>
+                    <span id="comp-selected-count" style="font-size: 13px; color: var(--text-muted); margin-left: 8px; font-weight: 500;">0 selected</span>
+                </div>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <button type="button" id="btn-comp-activate-selected" onclick="activateSelectedCompanies()" class="btn btn-secondary-sm" style="padding: 6px 14px; font-size: 12px; font-weight: 600; border-radius: 6px; background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #10b981; cursor: pointer;" disabled>
+                        ▶ Activate Selected
+                    </button>
+                    <button type="button" id="btn-comp-deactivate-selected" onclick="deactivateSelectedCompanies()" class="btn btn-secondary-sm" style="padding: 6px 14px; font-size: 12px; font-weight: 600; border-radius: 6px; background: rgba(148, 163, 184, 0.15); border: 1px solid #64748b; color: #cbd5e1; cursor: pointer;" disabled>
+                        ⏸ Deactivate Selected
+                    </button>
+                </div>
+            </div>
+
+            <!-- Companies Table -->
+            <div class="table-container" style="background: rgba(15, 23, 42, 0.6); border-radius: 8px; border: 1px solid var(--border-color); overflow-x: auto;">
+                <table class="data-table" style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--border-color); background: rgba(30, 41, 59, 0.7); text-align: left;">
+                            <th style="padding: 12px 14px; width: 36px; text-align: center;">
+                                <input type="checkbox" id="comp-select-all" onchange="toggleSelectAllCompanies(this.checked)" title="Select all on current page" style="cursor: pointer;">
+                            </th>
+                            <th style="padding: 12px 16px;">Employer</th>
+                            <th style="padding: 12px 16px;">Country</th>
+                            <th style="padding: 12px 16px;">Category</th>
+                            <th style="padding: 12px 16px;">Monitoring Status</th>
+                            <th style="padding: 12px 16px;">Priority</th>
+                            <th style="padding: 12px 16px;">Verified ATS</th>
+                            <th style="padding: 12px 16px;">Vacancies</th>
+                            <th style="padding: 12px 16px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="companies-table-body">
+                        <tr><td colspan="9" style="text-align: center; padding: 24px; color: var(--text-muted);">Loading companies...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination Bar -->
+            <div id="company-pagination-bar" style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding: 0 4px;">
+                <span id="company-page-info" style="font-size: 13px; color: var(--text-muted);">Showing companies</span>
+                <div style="display: flex; gap: 8px;">
+                    <button id="btn-comp-prev" onclick="prevCompanyPage()" style="padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border-color); background: rgba(30,41,59,0.8); color: var(--text-primary); cursor: pointer;">← Previous</button>
+                    <button id="btn-comp-next" onclick="nextCompanyPage()" style="padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border-color); background: rgba(30,41,59,0.8); color: var(--text-primary); cursor: pointer;">Next →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Details & Notes Modal / Drawer -->
+    <div class="modal-overlay" id="app-modal" onclick="closeModalOnOverlay(event)">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <h3 id="modal-title">Job Title</h3>
+                    <p id="modal-sub">Company • Location • Track</p>
+                </div>
+                <button class="modal-close-btn" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <!-- Timeline -->
+                <div class="modal-section-title">Application Timeline</div>
+                <div class="timeline-wrap" id="modal-timeline">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <!-- Notes & Recruiter CRM -->
+                <div class="modal-section-title">Recruiter Contact & Interview Notes</div>
+                <div class="notes-grid">
+                    <div class="notes-field-group">
+                        <label>Recruiter / Point of Contact</label>
+                        <input type="text" class="notes-input" id="modal-notes-recruiter" placeholder="Name, Email, or LinkedIn URL">
+                    </div>
+                    <div class="notes-field-group">
+                        <label>Target Compensation / Salary</label>
+                        <input type="text" class="notes-input" id="modal-notes-salary" placeholder="e.g. €75,000 - €85,000 + equity">
+                    </div>
+                    <div class="notes-field-group">
+                        <label>Next Follow-Up Date</label>
+                        <input type="date" class="notes-input" id="modal-notes-followup">
+                    </div>
+                    <div class="notes-field-group">
+                        <label>Careers Portal URL</label>
+                        <input type="text" class="notes-input" id="modal-notes-url" readonly>
+                    </div>
+                </div>
+
+                <div class="notes-field-group" style="margin-bottom: 20px;">
+                    <label>Interview Notes, Technical Questions & Feedback</label>
+                    <textarea class="notes-textarea" id="modal-notes-text" placeholder="Record interview feedback, topics discussed, architecture questions..."></textarea>
+                </div>
+
+                <!-- Cover Letter Used -->
+                <div class="modal-section-title" style="display: flex; justify-content: space-between; align-items: center;">
+                    <span>Submitted Cover Letter Package</span>
+                    <button class="btn btn-secondary-sm" onclick="copyModalLetter()">📋 Copy Letter</button>
+                </div>
+                <textarea class="letter-textarea" id="modal-letter-text" readonly style="height: 180px;"></textarea>
+            </div>
+            <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
+                <button class="btn btn-delete-danger" id="modal-btn-delete" onclick="promptDeleteCurrentModalJob()">🗑️ Delete Application</button>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-copy" onclick="closeModal()">Close</button>
+                    <button class="btn btn-applied" id="modal-btn-save" onclick="saveModalNotes()">💾 Save Notes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Job Deletion Confirmation Modal -->
+    <div class="modal-overlay" id="delete-confirm-modal" onclick="closeDeleteConfirmModalOnOverlay(event)">
+        <div class="modal-card" style="max-width: 520px;">
+            <div class="modal-header">
+                <div>
+                    <h3 id="del-modal-title" style="margin: 0; font-size: 18px; font-weight: 700; color: #ef4444;">⚠️ Confirm Deletion</h3>
+                    <p id="del-modal-sub" style="margin: 4px 0 0 0; font-size: 13px; color: var(--text-secondary);">Permanently delete job and derived records</p>
+                </div>
+                <button class="modal-close-btn" onclick="closeDeleteConfirmModal()">×</button>
+            </div>
+            <div class="modal-body" style="padding: 20px 24px;">
+                <p style="font-size: 14px; margin-bottom: 12px; color: var(--text-primary);">
+                    Are you sure you want to delete this job from the database?
+                </p>
+                <div style="background: rgba(30, 41, 59, 0.7); border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; border: 1px solid var(--border-color);">
+                    <div id="del-modal-job-info" style="font-weight: 600; font-size: 14px; color: var(--text-primary);"></div>
+                    <div id="del-modal-job-status" style="font-size: 12px; margin-top: 4px; color: var(--text-secondary);"></div>
+                </div>
+                <div id="del-modal-warning" style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">
+                    This will permanently delete the job record, along with all associated Stage 1, Stage 2, Stage 3 analyses, cover letter drafts, and skill records.
+                </div>
+                <div id="del-modal-applied-check" style="display: none; margin-bottom: 16px; padding: 12px; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 8px;">
+                    <label style="display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: #ef4444; font-weight: 500; cursor: pointer;">
+                        <input type="checkbox" id="del-force-applied-checkbox" style="margin-top: 3px; cursor: pointer;">
+                        <span><strong>Protected Record:</strong> This job has an active application in status '<span id="del-applied-status-label" style="text-transform: uppercase;">applied</span>'. Check this box to confirm you intend to permanently remove it from your Application Pipeline.</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button class="btn btn-copy" onclick="closeDeleteConfirmModal()">Cancel</button>
+                <button class="btn btn-delete-danger" id="del-confirm-btn" onclick="executeJobDeletion()">
+                    🗑️ Permanently Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manual Application Entry Modal -->
+    <div class="modal-overlay" id="manual-app-modal" onclick="closeManualAppModalOnOverlay(event)">
+        <div class="modal-card" style="max-width: 680px;">
+            <div class="modal-header">
+                <div>
+                    <h3 style="margin: 0; font-size: 18px; font-weight: 700; color: var(--text-primary);">Record External Application</h3>
+                    <p style="margin: 4px 0 0 0; font-size: 13px; color: var(--text-secondary);">Enter a job you applied to externally. Records directly in the Application Pipeline.</p>
+                </div>
+                <button class="modal-close-btn" onclick="closeManualAppModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="manual-app-form" onsubmit="submitManualApplication(event)">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+                        <div>
+                            <label style="display:block; font-size:12px; font-weight:600; margin-bottom:5px; color:var(--text-secondary);">Company <span style="color:#ef4444;">*</span></label>
+                            <input type="text" id="manual-app-company" class="notes-input" placeholder="e.g. Ericsson, Datadog" required style="width:100%; box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:12px; font-weight:600; margin-bottom:5px; color:var(--text-secondary);">Job Title <span style="color:#ef4444;">*</span></label>
+                            <input type="text" id="manual-app-title" class="notes-input" placeholder="e.g. Senior Network AI Engineer" required style="width:100%; box-sizing:border-box;">
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 14px;">
+                        <label style="display:block; font-size:12px; font-weight:600; margin-bottom:5px; color:var(--text-secondary);">Job / Posting URL <span style="color:#ef4444;">*</span></label>
+                        <input type="url" id="manual-app-url" class="notes-input" placeholder="https://careers.example.com/jobs/123" required style="width:100%; box-sizing:border-box;">
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+                        <div>
+                            <label style="display:block; font-size:12px; font-weight:600; margin-bottom:5px; color:var(--text-secondary);">Location <span style="color:#ef4444;">*</span></label>
+                            <input type="text" id="manual-app-location" class="notes-input" placeholder="e.g. Stockholm / Remote, Ireland" required style="width:100%; box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:12px; font-weight:600; margin-bottom:5px; color:var(--text-secondary);">Target Track</label>
+                            <select id="manual-app-track" class="filter-select" style="width:100%; box-sizing:border-box; height:38px;">
+                                <option value="telecom_ai">Telecom AI / Network Intelligence</option>
+                                <option value="cybersecurity">Cybersecurity / Network Security</option>
+                                <option value="quality_engineering">Quality Engineering & Automation</option>
+                                <option value="applied_ai">Applied AI & Data</option>
+                                <option value="embedded_iot">Embedded Systems & IoT</option>
+                                <option value="general" selected>General / Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+                        <div>
+                            <label style="display:block; font-size:12px; font-weight:600; margin-bottom:5px; color:var(--text-secondary);">Applied Date</label>
+                            <input type="date" id="manual-app-date" class="notes-input" style="width:100%; box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:12px; font-weight:600; margin-bottom:5px; color:var(--text-secondary);">CV Used</label>
+                            <input type="text" id="manual-app-cv" class="notes-input" placeholder="e.g. Telecom_AI_CV.pdf" style="width:100%; box-sizing:border-box;">
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 14px;">
+                        <label style="display:block; font-size:12px; font-weight:600; margin-bottom:5px; color:var(--text-secondary);">Initial Notes / Recruiter Info</label>
+                        <textarea id="manual-app-notes" class="notes-textarea" placeholder="Applied via company portal, referral from John, recruiter message..." style="height:70px; width:100%; box-sizing:border-box;"></textarea>
+                    </div>
+
+                    <div id="manual-app-error" style="color:#ef4444; font-size:13px; margin-bottom:12px; display:none; background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); border-radius:6px; padding:8px 12px;"></div>
+
+                    <div class="modal-footer" style="padding:14px 0 0 0; display:flex; justify-content:flex-end; gap:10px;">
+                        <button type="button" class="btn btn-copy" onclick="closeManualAppModal()">Cancel</button>
+                        <button type="submit" class="btn btn-applied" id="manual-app-submit-btn">Add to Pipeline</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Career Strategy History Modal -->
+    <div class="modal-overlay" id="strategy-history-modal" onclick="closeStrategyHistoryModalOnOverlay(event)">
+        <div class="modal-card" style="max-width: 840px;">
+            <div class="modal-header">
+                <div>
+                    <h3>AI Career Strategy History</h3>
+                    <p id="strategy-history-sub">Audit trail of past strategic evaluations</p>
+                </div>
+                <button class="modal-close-btn" onclick="closeStrategyHistoryModal()">×</button>
+            </div>
+            <div class="modal-body" id="strategy-history-list" style="max-height: 70vh; overflow-y: auto;">
+                <!-- Populated dynamically by openStrategyHistoryModal() -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Temporary Pipeline Run Screen (Modal) -->
+    <div id="pipeline-run-modal" class="run-modal-backdrop" style="display: none;">
+        <div class="run-modal-card">
+            
+            <!-- STATE A: RUNNING VIEW -->
+            <div id="pipe-run-progress-view">
+                <div class="run-modal-header">
+                    <div class="run-spinner-ring"></div>
+                    <div>
+                        <h2 class="run-modal-title">RUNNING JOB PIPELINE</h2>
+                        <p class="run-modal-subtitle">Collecting and analyzing new European opportunities</p>
+                    </div>
+                </div>
+
+                <!-- Master Progress Bar -->
+                <div class="master-progress-section">
+                    <div class="master-progress-header">
+                        <span class="progress-label" id="run-current-stage-title">Executing autonomous pipeline...</span>
+                        <span class="progress-pct" id="run-master-pct">0%</span>
+                    </div>
+                    <div class="master-progress-track">
+                        <div class="master-progress-fill" id="run-master-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <!-- Stage Checklist -->
+                <div class="run-checklist-grid">
+                    <div class="run-check-item" id="chk-step-1">
+                        <span class="check-icon">○</span> Collect jobs
+                    </div>
+                    <div class="run-check-item" id="chk-step-2">
+                        <span class="check-icon">○</span> Deduplicate
+                    </div>
+                    <div class="run-check-item" id="chk-step-3">
+                        <span class="check-icon">○</span> Stage 1 — Relevance screening
+                    </div>
+                    <div class="run-check-item" id="chk-step-4">
+                        <span class="check-icon">○</span> Stage 2 — Candidate matching
+                    </div>
+                    <div class="run-check-item" id="chk-step-5">
+                        <span class="check-icon">○</span> Update application queue
+                    </div>
+                </div>
+
+                <!-- Live Status Callout -->
+                <div class="run-status-callout" id="run-live-callout">
+                    Current: Initializing pipeline environment...
+                </div>
+
+                <!-- Informative Multi-Stage Detail Cards -->
+                <div class="run-details-scrollable">
+                    <!-- 1. Collection -->
+                    <div class="stage-detail-box" id="detail-box-collect">
+                        <div class="stage-detail-title">
+                            <span>1. Multi-Source Collection</span>
+                            <span class="badge-sub-count" id="stat-collect-total">Waiting...</span>
+                        </div>
+                        <div class="stage-source-chips" id="detail-collect-chips">
+                            <span class="source-chip" id="chip-eures">EURES: pending</span>
+                            <span class="source-chip" id="chip-arbeitnow">Arbeitnow: pending</span>
+                            <span class="source-chip disabled" id="chip-adzuna" style="opacity:0.65">⊘ Adzuna: disabled — API key not configured</span>
+                            <span class="source-chip disabled" id="chip-theirstack" style="opacity:0.65">⊘ TheirStack: disabled — API key not configured</span>
+                            <span class="source-chip disabled" id="chip-jsearch" style="opacity:0.65">⊘ JSearch: disabled — API key not configured</span>
+                        </div>
+                    </div>
+
+                    <!-- 2. Deduplication -->
+                    <div class="stage-detail-box" id="detail-box-dedupe">
+                        <div class="stage-detail-title">
+                            <span>2. Deduplication & Capped Lookback</span>
+                            <span class="badge-sub-count" id="stat-dedupe-result">Pending</span>
+                        </div>
+                        <div class="stage-dedupe-lines" id="detail-dedupe-lines">
+                            <div class="dedupe-line" id="line-dedupe-collected">○ Ingested jobs: —</div>
+                            <div class="dedupe-line" id="line-dedupe-dupes">○ Duplicates identified: —</div>
+                            <div class="dedupe-line highlight" id="line-dedupe-unique">→ Net new unique jobs: —</div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Stage 1 Relevance -->
+                    <div class="stage-detail-box" id="detail-box-stage1">
+                        <div class="stage-detail-title">
+                            <span>3. Stage 1 — Relevance Screening</span>
+                            <span class="badge-sub-count" id="stat-stage1-progress">Pending</span>
+                        </div>
+                        <div class="mini-progress-track">
+                            <div class="mini-progress-fill" id="fill-stage1" style="width: 0%;"></div>
+                        </div>
+                        <div class="stage-counts-row">
+                            <div class="count-badge green" id="stat-stage1-passed">Send to Stage 2: —</div>
+                            <div class="count-badge red" id="stat-stage1-rejected">Rejected: —</div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Stage 2 Matching -->
+                    <div class="stage-detail-box" id="detail-box-stage2">
+                        <div class="stage-detail-title">
+                            <span>4. Stage 2 — Candidate Matching</span>
+                            <span class="badge-sub-count" id="stat-stage2-progress">Pending</span>
+                        </div>
+                        <div class="mini-progress-track">
+                            <div class="mini-progress-fill" id="fill-stage2" style="width: 0%;"></div>
+                        </div>
+                        <div class="stage-counts-row">
+                            <div class="count-badge green" id="stat-stage2-strong">Strong matches: —</div>
+                            <div class="count-badge amber" id="stat-stage2-borderline">Borderline: —</div>
+                        </div>
+                    </div>
+
+                    <!-- 5. Final Update -->
+                    <div class="stage-detail-box" id="detail-box-final">
+                        <div class="stage-detail-title">
+                            <span>5. Final Updates</span>
+                            <span class="badge-sub-count" id="stat-final-status">Pending</span>
+                        </div>
+                        <div class="final-check-list" id="final-updates-list">
+                            <div class="final-item" id="fitem-db">○ Job database updated</div>
+                            <div class="final-item" id="fitem-queue">○ Application queue updated</div>
+                            <div class="final-item" id="fitem-market">○ Market intelligence updated</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STATE B: COMPLETION VIEW -->
+            <div id="pipe-run-complete-view" style="display: none;">
+                <div class="complete-header">
+                    <div class="complete-celebration-badge">🎉</div>
+                    <div>
+                        <h2 class="complete-title">PIPELINE COMPLETED</h2>
+                        <p class="complete-subtitle" id="complete-subtitle">92 new jobs processed</p>
+                    </div>
+                </div>
+
+                <!-- Summary Metrics Table -->
+                <div class="complete-metrics-wrap">
+                    <table class="complete-summary-table">
+                        <tbody>
+                            <tr>
+                                <td>Collected</td>
+                                <td class="metric-num" id="comp-metric-collected">109</td>
+                            </tr>
+                            <tr>
+                                <td>Duplicates</td>
+                                <td class="metric-num text-amber" id="comp-metric-dupes">17</td>
+                            </tr>
+                            <tr>
+                                <td>Filtered Before AI</td>
+                                <td class="metric-num" id="comp-metric-filtered">0</td>
+                            </tr>
+                            <tr>
+                                <td>New Jobs Saved</td>
+                                <td class="metric-num text-blue" id="comp-metric-new">92</td>
+                            </tr>
+                            <tr>
+                                <td>Stage 1 Evaluated</td>
+                                <td class="metric-num" id="comp-metric-s1-eval">0</td>
+                            </tr>
+                            <tr>
+                                <td>Stage 1 → Stage 2 (Passed)</td>
+                                <td class="metric-num text-green" id="comp-metric-s1-pass">0</td>
+                            </tr>
+                            <tr>
+                                <td>Stage 1 Source Verification</td>
+                                <td class="metric-num text-amber" id="comp-metric-s1-source-verif">0</td>
+                            </tr>
+                            <tr>
+                                <td>Stage 1 Rejected</td>
+                                <td class="metric-num text-red" id="comp-metric-s1-rejected">0</td>
+                            </tr>
+                            <tr>
+                                <td>Stage 2 Input</td>
+                                <td class="metric-num" id="comp-metric-stage2-input">0</td>
+                            </tr>
+                            <tr>
+                                <td>Stage 2 Evaluated</td>
+                                <td class="metric-num" id="comp-metric-stage2">0</td>
+                            </tr>
+                            <tr>
+                                <td>Stage 2 → Stage 3 (Passed)</td>
+                                <td class="metric-num text-green" id="comp-metric-s2-pass">0</td>
+                            </tr>
+                            <tr>
+                                <td>Stage 2 Manual Candidate Check</td>
+                                <td class="metric-num text-amber" id="comp-metric-s2-review">0</td>
+                            </tr>
+                            <tr>
+                                <td>Stage 2 Source Verification</td>
+                                <td class="metric-num text-amber" id="comp-metric-s2-source-verif">0</td>
+                            </tr>
+                            <tr>
+                                <td>Stage 2 Rejected</td>
+                                <td class="metric-num text-red" id="comp-metric-s2-rejected">0</td>
+                            </tr>
+                            <tr>
+                                <td>Stage 3 Entered</td>
+                                <td class="metric-num text-blue" id="comp-metric-s3-entered">0</td>
+                            </tr>
+                            <tr class="highlight-row">
+                                <td>Action Plan (Approved)</td>
+                                <td class="metric-num text-green" id="comp-metric-s3-approved">0</td>
+                            </tr>
+                            <tr>
+                                <td>Stage 3 Manual Candidate Check</td>
+                                <td class="metric-num text-amber" id="comp-metric-s3-review">0</td>
+                            </tr>
+                            <tr>
+                                <td>Stage 3 Rejected</td>
+                                <td class="metric-num text-red" id="comp-metric-s3-rejected">0</td>
+                            </tr>
+                            <tr>
+                                <td>Cover Letters</td>
+                                <td class="metric-num" id="comp-metric-cover-letters" style="color: #93c5fd;">0 Generated · 0 Pending · 0 Failed</td>
+                            </tr>
+                            <tr style="display: none;">
+                                <td>Shortlisted Legacy</td>
+                                <td class="metric-num" id="comp-metric-shortlist">0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Stage 1 Rejection Reasons Breakdown -->
+                <div id="comp-s1-reasons-box" style="display: none; margin: 14px 0; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); border-radius: 8px; padding: 12px 14px;">
+                    <div style="font-size: 11px; text-transform: uppercase; color: #fca5a5; font-weight: 700; margin-bottom: 6px;">Stage 1 Rejection Breakdown</div>
+                    <div id="comp-s1-reasons-list" style="font-size: 12px; color: #cbd5e1; display: flex; flex-direction: column; gap: 4px;"></div>
+                </div>
+
+                <!-- Stage 3 Rejection Reasons Breakdown -->
+                <div id="comp-s3-reasons-box" style="display: none; margin: 14px 0; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); border-radius: 8px; padding: 12px 14px;">
+                    <div style="font-size: 11px; text-transform: uppercase; color: #fca5a5; font-weight: 700; margin-bottom: 6px;">Stage 3 Rejection Breakdown</div>
+                    <div id="comp-s3-reasons-list" style="font-size: 12px; color: #cbd5e1; display: flex; flex-direction: column; gap: 4px;"></div>
+                </div>
+
+                <!-- Funnel Loss View (Section 18) -->
+                <div id="comp-funnel-loss-card" style="margin: 14px 0; background: rgba(15,23,42,0.85); border: 1px solid rgba(99,102,241,0.3); border-radius: 8px; padding: 14px;">
+                    <div style="font-size: 11px; text-transform: uppercase; color: #a5b4fc; font-weight: 700; margin-bottom: 8px;">Funnel Retention &amp; Loss Flow</div>
+                    <div id="comp-funnel-loss-body" style="font-family: monospace; font-size: 12px; line-height: 1.6; color: #e2e8f0; background: rgba(0,0,0,0.3); border-radius: 6px; padding: 10px; white-space: pre-wrap;"></div>
+                </div>
+
+                <!-- New Opportunities By Domain -->
+                <div class="complete-domain-section">
+                    <div class="domain-sec-title">NEW OPPORTUNITIES BY TRACK</div>
+                    <div class="domain-pills-grid" id="comp-domains-grid">
+                    </div>
+                </div>
+
+                <!-- Queue Impact Banner -->
+                <div class="queue-impact-card" id="comp-queue-banner">
+                    <span class="impact-icon" id="comp-queue-icon">📥</span>
+                    <div>
+                        <div class="impact-title" id="comp-queue-title">Application queue: 0 → 0</div>
+                        <div class="impact-sub" id="comp-queue-sub">Application queue status.</div>
+                    </div>
+                </div>
+
+                <!-- Modal Actions -->
+                <div class="complete-actions-bar">
+                    <button class="btn-view-new-jobs" id="btn-view-pipeline-results" onclick="viewNewJobsAndClose()">
+                        View Ingested Jobs ➔
+                    </button>
+                    <button class="btn-close-runner" onclick="closePipelineRunModal()">
+                        Close
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Layer 2 Company Monitoring Run Screen (Modal) -->
+    <div id="layer2-run-modal" class="run-modal-backdrop" style="display: none;">
+        <div class="run-modal-card">
+            
+            <!-- STATE A: RUNNING VIEW -->
+            <div id="l2-run-progress-view">
+                <div class="run-modal-header">
+                    <div class="run-spinner-ring"></div>
+                    <div>
+                        <h2 class="run-modal-title">RUNNING COMPANY MONITORING</h2>
+                        <p class="run-modal-subtitle">Monitoring active companies and discovering vacancies</p>
+                    </div>
+                </div>
+
+                <!-- Master Progress Bar -->
+                <div class="master-progress-section">
+                    <div class="master-progress-header">
+                        <span class="progress-label" id="l2-current-stage-title">Selecting active companies from persistent registry...</span>
+                        <span class="progress-pct" id="l2-master-pct">0%</span>
+                    </div>
+                    <div class="master-progress-track">
+                        <div class="master-progress-fill" id="l2-master-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <!-- Phase Checklist -->
+                <div class="run-checklist-grid" style="grid-template-columns: repeat(4, 1fr);">
+                    <div class="run-check-item" id="chk-l2-step-1">
+                        <span class="check-icon">○</span> Phase 1 — Company Selection
+                    </div>
+                    <div class="run-check-item" id="chk-l2-step-2">
+                        <span class="check-icon">○</span> Phase 2 — Company Monitoring
+                    </div>
+                    <div class="run-check-item" id="chk-l2-step-3">
+                        <span class="check-icon">○</span> Phase 3 — Job Processing
+                    </div>
+                    <div class="run-check-item" id="chk-l2-step-4">
+                        <span class="check-icon">○</span> Phase 4 — Complete
+                    </div>
+                </div>
+
+                <!-- Companies Registry Breakdown Badges (40-Company Active Pool) -->
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;">
+                    <span class="source-chip" id="l2-badge-active" style="background: rgba(59,130,246,0.15); border-color: rgba(59,130,246,0.3); color: #93c5fd;">Active: — / 40</span>
+                    <span class="source-chip" id="l2-badge-monitorable" style="background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.3); color: #6ee7b7;">Monitorable: —</span>
+                    <span class="source-chip" id="l2-badge-monitoring" style="background: rgba(139,92,246,0.15); border-color: rgba(139,92,246,0.3); color: #c4b5fd;">Monitoring: —</span>
+                    <span class="source-chip" id="l2-badge-pending" style="background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.3); color: #fcd34d;">Pending activation: —</span>
+                    <span class="source-chip" id="l2-badge-unmonitorable" style="background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.3); color: #fca5a5;">Unmonitorable: —</span>
+                </div>
+
+                <!-- Live Status Callout -->
+                <div class="run-status-callout" id="l2-live-callout">
+                    Current: Initializing Layer 2 monitoring session...
+                </div>
+
+                <!-- Live Multi-Stage Detail Cards -->
+                <div class="run-details-scrollable">
+                    <!-- Current Company Focus Box -->
+                    <div class="stage-detail-box" id="l2-box-current-company" style="border-left: 4px solid #3b82f6;">
+                        <div class="stage-detail-title">
+                            <span>Current Employer</span>
+                            <span class="badge-sub-count" id="l2-stat-comp-progress">Waiting...</span>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px; font-size: 13px;">
+                            <div><strong style="color: #94a3b8;">Company:</strong> <span id="l2-curr-comp-name" style="color: #f8fafc; font-weight: 600;">—</span></div>
+                            <div><strong style="color: #94a3b8;">Country:</strong> <span id="l2-curr-comp-country" style="color: #f8fafc;">—</span></div>
+                            <div><strong style="color: #94a3b8;">ATS Provider:</strong> <span id="l2-curr-comp-ats" style="color: #38bdf8;">—</span></div>
+                            <div><strong style="color: #94a3b8;">Lookback:</strong> <span id="l2-curr-comp-lookback" style="color: #f8fafc;">—</span></div>
+                        </div>
+                        <div class="stage-counts-row" style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
+                            <div class="count-badge" id="l2-curr-fetched" style="background: rgba(59,130,246,0.1); color: #93c5fd; border: 1px solid rgba(59,130,246,0.3); padding: 4px 10px; border-radius: 6px; font-size: 12px;">Fetched: —</div>
+                            <div class="count-badge green" id="l2-curr-new" style="padding: 4px 10px; border-radius: 6px; font-size: 12px;">New: —</div>
+                            <div class="count-badge" id="l2-curr-dupes" style="background: rgba(148,163,184,0.1); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.3); padding: 4px 10px; border-radius: 6px; font-size: 12px;">Duplicates: —</div>
+                            <div class="count-badge" id="l2-curr-filtered" style="background: rgba(245,158,11,0.1); color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); padding: 4px 10px; border-radius: 6px; font-size: 12px;">Filtered: —</div>
+                            <div class="count-badge red" id="l2-curr-errors" style="padding: 4px 10px; border-radius: 6px; font-size: 12px;">Errors: —</div>
+                        </div>
+                    </div>
+
+                    <!-- Per-Company Live Checklist (Scrollable) -->
+                    <div class="stage-detail-box" id="l2-box-companies-checklist">
+                        <div class="stage-detail-title">
+                            <span>Per-Employer Status</span>
+                            <span class="badge-sub-count" id="l2-stat-comp-count">0 / 0</span>
+                        </div>
+                        <div id="l2-companies-live-list" style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 180px; overflow-y: auto;">
+                            <!-- Dynamically populated per company -->
+                            <div style="color: #64748b; font-size: 12px;">Waiting for company selection...</div>
+                        </div>
+                    </div>
+
+                    <!-- Overall Running Totals -->
+                    <div class="stage-detail-box" id="l2-box-overall-totals">
+                        <div class="stage-detail-title">
+                            <span>Layer 2 Running Totals</span>
+                            <span class="badge-sub-count">Live</span>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 8px;">
+                            <div style="background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 10px; text-align: center;">
+                                <div style="font-size: 11px; color: #94a3b8; text-transform: uppercase;">Monitored</div>
+                                <div id="l2-tot-monitored" style="font-size: 18px; font-weight: 700; color: #f8fafc; margin-top: 4px;">0 / 0</div>
+                            </div>
+                            <div style="background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 10px; text-align: center;">
+                                <div style="font-size: 11px; color: #94a3b8; text-transform: uppercase;">Jobs Fetched</div>
+                                <div id="l2-tot-fetched" style="font-size: 18px; font-weight: 700; color: #38bdf8; margin-top: 4px;">0</div>
+                            </div>
+                            <div style="background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 10px; text-align: center;">
+                                <div style="font-size: 11px; color: #94a3b8; text-transform: uppercase;">New Jobs Saved</div>
+                                <div id="l2-tot-saved" style="font-size: 18px; font-weight: 700; color: #34d399; margin-top: 4px;">0</div>
+                            </div>
+                            <div style="background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 10px; text-align: center;">
+                                <div style="font-size: 11px; color: #94a3b8; text-transform: uppercase;">Duplicates</div>
+                                <div id="l2-tot-dupes" style="font-size: 18px; font-weight: 700; color: #cbd5e1; margin-top: 4px;">0</div>
+                            </div>
+                            <div style="background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 10px; text-align: center;">
+                                <div style="font-size: 11px; color: #94a3b8; text-transform: uppercase;">Errors</div>
+                                <div id="l2-tot-errors" style="font-size: 18px; font-weight: 700; color: #f87171; margin-top: 4px;">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STATE B: COMPLETE VIEW -->
+            <div id="l2-run-complete-view" style="display: none;">
+                <div class="complete-header-box">
+                    <div class="complete-icon-circle">✓</div>
+                    <div>
+                        <h2 class="complete-title" id="l2-comp-headline">COMPANY MONITORING COMPLETE</h2>
+                        <p class="complete-subtitle" id="l2-comp-subtitle">Active employer career endpoints successfully queried and synchronized.</p>
+                    </div>
+                </div>
+
+                <!-- Stats summary grid -->
+                <div class="complete-stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 20px 0;">
+                    <div class="comp-stat-pill">
+                        <span class="comp-pill-num" id="l2-comp-monitored">0</span>
+                        <span class="comp-pill-label">Employers Monitored</span>
+                    </div>
+                    <div class="comp-stat-pill">
+                        <span class="comp-pill-num" id="l2-comp-fetched">0</span>
+                        <span class="comp-pill-label">Vacancies Fetched</span>
+                    </div>
+                    <div class="comp-stat-pill highlight">
+                        <span class="comp-pill-num" id="l2-comp-new">0</span>
+                        <span class="comp-pill-label">New Jobs Saved</span>
+                    </div>
+                    <div class="comp-stat-pill">
+                        <span class="comp-pill-num" id="l2-comp-dupes">0</span>
+                        <span class="comp-pill-label">Duplicates Skipped</span>
+                    </div>
+                    <div class="comp-stat-pill">
+                        <span class="comp-pill-num" id="l2-comp-errors">0</span>
+                        <span class="comp-pill-label">Failed Requests</span>
+                    </div>
+                </div>
+
+                <!-- Comprehensive Multi-Stage Funnel Breakdown (Section 21) -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 16px 0;">
+                    <!-- Active Pool -->
+                    <div style="background: rgba(30,41,59,0.7); border: 1px solid rgba(59,130,246,0.3); border-radius: 8px; padding: 12px;">
+                        <div style="font-size: 11px; text-transform: uppercase; color: #93c5fd; font-weight: 700; margin-bottom: 8px;">Active Pool</div>
+                        <div style="font-size: 12px; display: flex; justify-content: space-between; margin-bottom: 4px; color: #cbd5e1;"><span>Active companies:</span><strong id="l2-comp-c-active" style="color: #60a5fa;">0 / 40</strong></div>
+                        <div style="font-size: 12px; display: flex; justify-content: space-between; margin-bottom: 4px; color: #cbd5e1;"><span>Monitored this run:</span><strong id="l2-comp-c-monitored" style="color: #34d399;">0</strong></div>
+                        <div style="font-size: 12px; display: flex; justify-content: space-between; margin-bottom: 4px; color: #cbd5e1;"><span>Pending activation:</span><strong id="l2-comp-c-pending" style="color: #fcd34d;">0</strong></div>
+                        <div style="font-size: 12px; display: flex; justify-content: space-between; color: #cbd5e1;"><span>Unmonitorable:</span><strong id="l2-comp-c-unmonitorable" style="color: #fca5a5;">0</strong></div>
+                    </div>
+
+                    <!-- Vacancies -->
+                    <div style="background: rgba(30,41,59,0.7); border: 1px solid rgba(16,185,129,0.3); border-radius: 8px; padding: 12px;">
+                        <div style="font-size: 11px; text-transform: uppercase; color: #6ee7b7; font-weight: 700; margin-bottom: 8px;">Vacancies</div>
+                        <div style="font-size: 12px; display: flex; justify-content: space-between; margin-bottom: 4px; color: #cbd5e1;"><span>Raw fetched:</span><strong id="l2-comp-v-fetched" style="color: #38bdf8;">0</strong></div>
+                        <div style="font-size: 12px; display: flex; justify-content: space-between; margin-bottom: 4px; color: #cbd5e1;"><span>New jobs saved:</span><strong id="l2-comp-v-saved" style="color: #34d399;">0</strong></div>
+                        <div style="font-size: 12px; display: flex; justify-content: space-between; margin-bottom: 4px; color: #cbd5e1;"><span>Duplicates:</span><strong id="l2-comp-v-dupes" style="color: #cbd5e1;">0</strong></div>
+                        <div style="font-size: 12px; display: flex; justify-content: space-between; color: #cbd5e1;"><span>Failed requests:</span><strong id="l2-comp-v-failed" style="color: #f87171;">0</strong></div>
+                    </div>
+
+                    <!-- Stage 1 Screening -->
+                    <div style="background: rgba(30,41,59,0.7); border: 1px solid rgba(139,92,246,0.3); border-radius: 8px; padding: 12px;">
+                        <div style="font-size: 11px; text-transform: uppercase; color: #c4b5fd; font-weight: 700; margin-bottom: 8px;">Stage 1 — Relevance</div>
+                        <div style="font-size: 12px; display: flex; justify-content: space-between; margin-bottom: 4px; color: #cbd5e1;"><span>Evaluated:</span><strong id="l2-comp-s1-eval">0</strong></div>
+                        <div style="font-size: 12px; display: flex; justify-content: space-between; margin-bottom: 4px; color: #cbd5e1;"><span>Sent to Stage 2:</span><strong id="l2-comp-s1-pass" style="color: #34d399;">0</strong></div>
+                        <div style="font-size: 12px; display: flex; justify-content: space-between; margin-bottom: 4px; color: #cbd5e1;"><span>Needs Source Verif:</span><strong id="l2-comp-s1-source-verif" style="color: #f59e0b;">0</strong></div>
+                        <div style="font-size: 12px; display: flex; justify-content: space-between; color: #cbd5e1;"><span>Rejected:</span><strong id="l2-comp-s1-rej" style="color: #f87171;">0</strong></div>
+                    </div>
+
+                    <!-- Stage 2 Matching -->
+                    <div style="background: rgba(30,41,59,0.7); border: 1px solid rgba(245,158,11,0.3); border-radius: 8px; padding: 12px;">
+                        <div style="font-size: 11px; text-transform: uppercase; color: #fcd34d; font-weight: 700; margin-bottom: 8px;">Stage 2 — Matching</div>
+                        <div style="font-size: 12px; display: flex; justify-content: space-between; margin-bottom: 4px; color: #cbd5e1;"><span>Input:</span><strong id="l2-comp-s2-input">0</strong></div>
+                        <div style="font-size: 12px; display: flex; justify-content: space-between; margin-bottom: 4px; color: #cbd5e1;"><span>Evaluated:</span><strong id="l2-comp-s2-eval">0</strong></div>
+                        <div style="font-size: 12px; display: flex; justify-content: space-between; margin-bottom: 4px; color: #cbd5e1;"><span>Sent to Stage 3:</span><strong id="l2-comp-s2-pass" style="color: #34d399;">0</strong></div>
+                        <div style="font-size: 12px; display: flex; justify-content: space-between; margin-bottom: 4px; color: #cbd5e1;"><span>Manual Check:</span><strong id="l2-comp-s2-review" style="color: #f59e0b;">0</strong></div>
+                        <div style="font-size: 12px; display: flex; justify-content: space-between; margin-bottom: 4px; color: #cbd5e1;"><span>Needs Source Verif:</span><strong id="l2-comp-s2-source-verif" style="color: #f59e0b;">0</strong></div>
+                        <div style="font-size: 12px; display: flex; justify-content: space-between; color: #cbd5e1;"><span>Rejected:</span><strong id="l2-comp-s2-rej" style="color: #f87171;">0</strong></div>
+                    </div>
+
+                    <!-- Stage 3 Decision -->
+                    <div style="background: rgba(30,41,59,0.7); border: 1px solid rgba(16,185,129,0.3); border-radius: 8px; padding: 12px;">
+                        <div style="font-size: 11px; text-transform: uppercase; color: #6ee7b7; font-weight: 700; margin-bottom: 8px;">Stage 3 — Decisions</div>
+                        <div style="font-size: 12px; display: flex; justify-content: space-between; margin-bottom: 4px; color: #cbd5e1;"><span>Entered:</span><strong id="l2-comp-s3-eval">0</strong></div>
+                        <div style="font-size: 12px; display: flex; justify-content: space-between; margin-bottom: 4px; color: #cbd5e1;"><span>Approved → Action Plan:</span><strong id="l2-comp-s3-action" style="color: #34d399;">0</strong></div>
+                        <div style="font-size: 12px; display: flex; justify-content: space-between; margin-bottom: 4px; color: #cbd5e1;"><span>Manual Check:</span><strong id="l2-comp-s3-review" style="color: #f59e0b;">0</strong></div>
+                        <div style="font-size: 12px; display: flex; justify-content: space-between; margin-bottom: 4px; color: #cbd5e1;"><span>Rejected:</span><strong id="l2-comp-s3-rej" style="color: #f87171;">0</strong></div>
+                        <div style="font-size: 12px; display: flex; justify-content: space-between; color: #cbd5e1;"><span>Cover Letters:</span><strong id="l2-comp-s3-letters" style="color: #93c5fd;">0 Gen · 0 Pend</strong></div>
+                    </div>
+                </div>
+
+                <!-- Stage 1 Rejection Reasons Breakdown -->
+                <div id="l2-comp-s1-reasons-box" style="display: none; margin: 14px 0; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); border-radius: 8px; padding: 12px 14px;">
+                    <div style="font-size: 11px; text-transform: uppercase; color: #fca5a5; font-weight: 700; margin-bottom: 6px;">Stage 1 Rejection Breakdown</div>
+                    <div id="l2-comp-s1-reasons-list" style="font-size: 12px; color: #cbd5e1; display: flex; flex-direction: column; gap: 4px;"></div>
+                </div>
+
+                <!-- Stage 3 Rejection Reasons Breakdown -->
+                <div id="l2-comp-s3-reasons-box" style="display: none; margin: 14px 0; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); border-radius: 8px; padding: 12px 14px;">
+                    <div style="font-size: 11px; text-transform: uppercase; color: #fca5a5; font-weight: 700; margin-bottom: 6px;">Stage 3 Rejection Breakdown</div>
+                    <div id="l2-comp-s3-reasons-list" style="font-size: 12px; color: #cbd5e1; display: flex; flex-direction: column; gap: 4px;"></div>
+                </div>
+
+                <!-- Funnel Loss View (Section 18) -->
+                <div id="l2-comp-funnel-loss-card" style="margin: 14px 0; background: rgba(15,23,42,0.85); border: 1px solid rgba(99,102,241,0.3); border-radius: 8px; padding: 14px;">
+                    <div style="font-size: 11px; text-transform: uppercase; color: #a5b4fc; font-weight: 700; margin-bottom: 8px;">Funnel Retention &amp; Loss Flow</div>
+                    <div id="l2-comp-funnel-loss-body" style="font-family: monospace; font-size: 12px; line-height: 1.6; color: #e2e8f0; background: rgba(0,0,0,0.3); border-radius: 6px; padding: 10px; white-space: pre-wrap;"></div>
+                </div>
+
+                <div class="run-status-callout" id="l2-comp-detail-callout" style="border-left-color: #34d399; color: #a7f3d0; margin-bottom: 20px;">
+                    All active employer feeds scanned. Database up to date.
+                </div>
+
+                <!-- Modal Actions -->
+                <div class="complete-actions-bar" style="display: flex; justify-content: flex-end; gap: 10px;">
+                    <button class="btn btn-primary" onclick="closeLayer2RunModal()" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; padding: 10px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; border: none;">
+                        Close &amp; Refresh Dashboard
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Company Discovery Evidence Modal -->
+    <div class="modal-overlay" id="company-evidence-modal" onclick="closeEvidenceModalOnOverlay(event)">
+        <div class="modal-card" style="max-width: 780px;">
+            <div class="modal-header">
+                <div>
+                    <h3 id="evidence-modal-title" style="margin: 0; font-size: 18px; font-weight: 700; color: var(--text-primary);">Employer Evidence</h3>
+                    <p id="evidence-modal-sub" style="margin: 4px 0 0 0; font-size: 13px; color: var(--text-secondary);">Layer 1 vacancies that qualified this employer</p>
+                </div>
+                <button class="modal-close-btn" onclick="closeEvidenceModal()">×</button>
+            </div>
+            <div class="modal-body" style="padding: 20px 24px; max-height: 60vh; overflow-y: auto;">
+                <div id="evidence-modal-content">Loading evidence...</div>
+            </div>
+            <div class="modal-footer" style="display: flex; justify-content: flex-end;">
+                <button class="btn btn-copy" onclick="closeEvidenceModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manual Company Add Modal -->
+    <div class="modal-overlay" id="manual-company-modal" onclick="closeManualCompanyModalOnOverlay(event)">
+        <div class="modal-card" style="max-width: 580px;">
+            <div class="modal-header">
+                <div>
+                    <h3 style="margin: 0; font-size: 18px; font-weight: 700; color: var(--text-primary);">Add Employer to Monitoring Registry</h3>
+                    <p style="margin: 4px 0 0 0; font-size: 13px; color: var(--text-secondary);">Register a direct employer for automated Layer 2 career site monitoring</p>
+                </div>
+                <button class="modal-close-btn" onclick="closeManualCompanyModal()">×</button>
+            </div>
+            <div class="modal-body" style="padding: 20px 24px;">
+                <div class="notes-field-group" style="margin-bottom: 14px;">
+                    <label style="font-weight: 600; font-size: 13px;">Employer Name *</label>
+                    <input type="text" class="notes-input" id="man-comp-name" placeholder="e.g. Adyen, Datadog, Bunq">
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+                    <div class="notes-field-group">
+                        <label style="font-weight: 600; font-size: 13px;">Country *</label>
+                        <select class="notes-input" id="man-comp-country">
+                            <option value="Netherlands">Netherlands (Priority 1)</option>
+                            <option value="Germany">Germany (Priority 2)</option>
+                        </select>
+                    </div>
+                    <div class="notes-field-group">
+                        <label style="font-weight: 600; font-size: 13px;">ATS Provider</label>
+                        <select class="notes-input" id="man-comp-ats">
+                            <option value="greenhouse">Greenhouse</option>
+                            <option value="lever">Lever</option>
+                            <option value="ashby">Ashby</option>
+                            <option value="recruitee">Recruitee</option>
+                            <option value="">Other / Unverified</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+                    <div class="notes-field-group">
+                        <label style="font-weight: 600; font-size: 13px;">ATS Identifier / Token</label>
+                        <input type="text" class="notes-input" id="man-comp-token" placeholder="e.g. adyen, spotify">
+                    </div>
+                    <div class="notes-field-group">
+                        <label style="font-weight: 600; font-size: 13px;">Priority Score (1-100)</label>
+                        <input type="number" class="notes-input" id="man-comp-priority" value="80" min="1" max="100">
+                    </div>
+                </div>
+                <div class="notes-field-group">
+                    <label style="font-weight: 600; font-size: 13px;">Official Career Page URL</label>
+                    <input type="url" class="notes-input" id="man-comp-url" placeholder="https://careers.company.com">
+                </div>
+            </div>
+            <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button class="btn btn-copy" onclick="closeManualCompanyModal()">Cancel</button>
+                <button class="btn btn-applied" onclick="submitManualCompany()">Save Employer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">Notification message</div>
+
+    <!-- Client-Side State & Logic -->
+    <script>
+        // Data Payloads
+        const ALL_PIPELINE_JOBS = %%PIPELINE_JOBS_JSON%%;
+        const ALL_DB_JOBS = %%DB_JOBS_JSON%%;
+%%DASHBOARD_JS%%</script>
+</body>
+</html>

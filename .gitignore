@@ -1,0 +1,27 @@
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Personal data. The fictional files in examples/ are tracked.
+/profile/career_profile.yaml
+/profile/personal_profile.yaml
+/resumes/
+*.db
+*.db-*
+/runtime/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Generated reports
+/reports/*.html
+/reports/*.md
+/reports/*.json
+/reports/*.csv
+/reports/*.zip
